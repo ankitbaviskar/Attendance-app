@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Attendance</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 20px; }
+    button { margin: 5px; padding: 10px 20px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <h2>Attendance - <span id="date"></span></h2>
+  <div id="status">Loading names...</div>
+  <div id="names"></div>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbwV26y0cWWmiBOiZh8-ESVabTvlxJabKaE7uUh1uN0mYzGMI0uX3ZTU0k6c6oQV41HrDQ/exec";
+    document.getElementById("date").innerText = new Date().toLocaleDateString();
+
+    fetch(scriptURL + '?action=getNames')
+      .then(res => res.json())
+      .then(data => {
+        if (!data || data.length === 0) {
+          document.getElementById('status').innerText = "No names found.";
+          return;
+        }
+        document.getElementById('status').innerText = "";
+        const namesDiv = document.getElementById('names');
+        data.forEach(name => {
+          const row = document.createElement('div');
+          row.innerHTML = `
+            <strong>${name}</strong> 
+            <button onclick="markAttendance('${name}','Present')">Present</button>
+            <button onclick="markAttendance('${name}','Half')">Half</button>
+            <button onclick="markAttendance('${name}','Absent')">Absent</button>
+          `;
+          namesDiv.appendChild(row);
+        });
+      })
+      .catch(err => {
+        document.getElementById('status').innerText = "Error loading names: " + err;
+      });
+
+    function markAttendance(name, status) {
+      fetch(scriptURL + `?action=mark&name=${encodeURIComponent(name)}&status=${status}`)
+        .then(res => res.text())
+        .then(msg => alert(msg))
+        .catch(err => alert("Error: " + err));
+    }
+  </script>
+</body>
+</html>
